@@ -1,0 +1,16 @@
+# Flashcard файлын формат:
+# - Мөр болгон нэг карт
+# - Асуулт ба хариултыг TAB тэмдгээр (\t) тусгаарлана
+# - # тэмдэгээр эхэлсэн мөр болон хоосон мөрийг үл харгалзана
+# - Trim хийгдэх тул эхэн/төгсгөлийн зайг ач холбогдолгүй
+
+What is the capital of Mongolia?	Ulaanbaatar
+2 + 2	4
+Author of "Hamlet"	Shakespeare
+Largest planet in the Solar System	Jupiter
+Year Java was created	1995
+Speed of light (km/s, approx)	300000
+Чингис хааны үндсэн нэр	Тэмүжин
+HTTP статус код 404 утга	Not Found
+Олон улсын стандарт цагийн бүс	UTC
+Java дахь null утга	NullPointerException-г үүсгэдэг

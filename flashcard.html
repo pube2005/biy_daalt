@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Flashcard — F.CSA311</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --bg:#0b1120; --surface:#131f35; --surface2:#1a2942; --border:#253352;
+  --accent:#3b9eff; --accent2:#6366f1; --green:#22c55e; --red:#ef4444;
+  --yellow:#f59e0b; --text:#e2eaf6; --muted:#6b7fa3; --radius:14px;
+}
+body { font-family:'Segoe UI',system-ui,sans-serif; background:var(--bg); color:var(--text); min-height:100vh; display:flex; flex-direction:column; align-items:center; padding:32px 16px 64px; }
+h1 { font-size:1.7rem; font-weight:800; background:linear-gradient(135deg,var(--accent),var(--accent2)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+.subtitle { font-size:0.82rem; color:var(--muted); margin-top:2px; margin-bottom:28px; }
+.section-label { font-size:0.7rem; font-weight:700; letter-spacing:0.12em; text-transform:uppercase; color:var(--accent); margin-bottom:10px; }
+.panel { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:24px; width:100%; max-width:700px; margin-bottom:14px; }
+label { display:block; font-size:0.82rem; color:var(--muted); margin-bottom:5px; margin-top:16px; }
+label:first-of-type { margin-top:0; }
+textarea,select,input[type=number],input[type=text] { width:100%; background:var(--bg); border:1.5px solid var(--border); border-radius:9px; color:var(--text); font-size:0.9rem; padding:9px 13px; outline:none; transition:border-color 0.15s; }
+textarea { font-family:monospace; font-size:0.8rem; resize:vertical; min-height:150px; }
+textarea:focus,select:focus,input:focus { border-color:var(--accent); }
+.row2 { display:flex; gap:14px; flex-wrap:wrap; }
+.row2>div { flex:1; min-width:150px; }
+.check-row { display:flex; align-items:center; gap:9px; margin-top:16px; cursor:pointer; }
+.check-row input { width:15px; height:15px; accent-color:var(--accent); cursor:pointer; flex-shrink:0; }
+.check-row span { font-size:0.88rem; color:var(--text); }
+button { border:none; border-radius:9px; cursor:pointer; font-size:0.92rem; font-weight:600; padding:10px 22px; transition:transform 0.1s,opacity 0.15s; }
+button:active { transform:scale(0.97); }
+button:hover { opacity:0.88; }
+.btn-start { background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#fff; width:100%; margin-top:20px; font-size:1rem; padding:13px; }
+.btn-next { background:var(--surface2); color:var(--text); width:100%; margin-top:10px; border:1px solid var(--border); }
+.btn-restart { background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#fff; padding:13px; font-size:1rem; }
+.btn-upload { background:var(--surface2); color:var(--muted); border:1.5px dashed var(--border); width:100%; padding:11px; font-size:0.85rem; margin-top:8px; }
+.btn-upload:hover { border-color:var(--accent); color:var(--accent); }
+.btn-back { background:var(--surface2); color:var(--muted); border:1px solid var(--border); padding:7px 14px; font-size:0.82rem; width:auto; }
+.btn-back:hover { color:var(--text); border-color:var(--text); opacity:1; }
+.btn-new { background:transparent; color:var(--accent); border:1.5px solid var(--accent); padding:7px 14px; font-size:0.82rem; width:auto; }
+.btn-new:hover { background:var(--accent); color:#fff; opacity:1; }
+.nav-row { display:flex; gap:8px; margin-bottom:10px; }
+#file-input { display:none; }
+.info-box { background:#0d1e35; border:1px solid #1e3a5f; border-radius:10px; padding:14px 16px; margin-bottom:16px; }
+.info-box summary { font-size:0.82rem; font-weight:600; color:var(--accent); cursor:pointer; user-select:none; list-style:none; display:flex; align-items:center; gap:6px; }
+.info-box summary::before { content:'▶'; font-size:0.6rem; transition:transform 0.2s; }
+.info-box[open] summary::before { transform:rotate(90deg); }
+.info-rows { margin-top:12px; display:flex; flex-direction:column; gap:8px; }
+.info-row { display:flex; gap:10px; align-items:flex-start; font-size:0.82rem; line-height:1.45; }
+.info-icon { font-size:1rem; flex-shrink:0; margin-top:1px; }
+.info-row strong { color:var(--text); }
+.info-row span { color:var(--muted); }
+.info-example { background:var(--surface2); border-radius:6px; padding:6px 10px; font-family:monospace; font-size:0.75rem; color:#7dd3fc; margin-top:6px; line-height:1.6; white-space:pre; overflow-x:auto; }
+.session-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; }
+.round-badge { background:var(--surface2); border:1px solid var(--border); border-radius:99px; padding:4px 13px; font-size:0.78rem; color:var(--muted); }
+.session-stats { display:flex; gap:14px; font-size:0.8rem; }
+.stat-item { color:var(--muted); }
+.stat-item span { font-weight:700; color:var(--text); }
+.progress-wrap { background:var(--surface2); border-radius:99px; height:5px; margin-bottom:16px; overflow:hidden; }
+.progress-fill { height:5px; border-radius:99px; background:linear-gradient(90deg,var(--accent),var(--accent2)); transition:width 0.4s ease; }
+.q-card { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:32px 28px 28px; margin-bottom:10px; position:relative; overflow:hidden; transition:border-color 0.3s; }
+.q-card::before { content:''; position:absolute; top:0; left:0; right:0; height:3px; background:linear-gradient(90deg,var(--accent),var(--accent2)); }
+.q-card.correct-anim { border-color:var(--green); animation:pulseGreen 0.4s ease; }
+.q-card.wrong-anim { border-color:var(--red); animation:shakeCard 0.4s ease; }
+@keyframes pulseGreen { 0%,100%{transform:scale(1)} 50%{transform:scale(1.01)} }
+@keyframes shakeCard { 0%,100%{transform:translateX(0)} 20%{transform:translateX(-6px)} 60%{transform:translateX(6px)} }
+.q-label-row { display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; }
+.q-tag { font-size:0.68rem; font-weight:700; letter-spacing:0.12em; text-transform:uppercase; color:var(--accent); }
+.streak-dots { display:flex; gap:5px; }
+.dot { width:9px; height:9px; border-radius:50%; background:var(--border); transition:background 0.2s; }
+.dot.done { background:var(--green); }
+.dot.current { background:var(--accent); }
+.q-text { font-size:1.4rem; font-weight:700; color:#f0f6ff; line-height:1.45; }
+.timer-row { display:flex; justify-content:flex-end; margin-top:14px; }
+.timer { font-size:0.78rem; color:var(--muted); font-variant-numeric:tabular-nums; }
+.timer.warn { color:var(--yellow); }
+.a-label { font-size:0.78rem; color:var(--muted); margin-bottom:6px; }
+.answer-row { display:flex; gap:10px; }
+.answer-row input { flex:1; background:var(--bg); border:1.5px solid var(--border); border-radius:10px; color:var(--text); font-size:1rem; padding:11px 16px; outline:none; transition:border-color 0.15s; }
+.answer-row input:focus { border-color:var(--accent); }
+.answer-row input.correct { border-color:var(--green); background:#0d2318; }
+.answer-row input.wrong { border-color:var(--red); background:#200d0d; }
+.btn-check { background:var(--accent); color:#fff; padding:11px 22px; white-space:nowrap; font-weight:700; }
+.feedback { border-radius:10px; padding:12px 16px; margin-top:10px; font-size:0.92rem; font-weight:600; display:none; animation:fadeIn 0.2s ease; }
+@keyframes fadeIn { from{opacity:0;transform:translateY(-4px)} to{opacity:1;transform:translateY(0)} }
+.feedback.correct { display:flex; align-items:center; gap:8px; background:#0a2e17; color:#86efac; border:1px solid #166534; }
+.feedback.wrong { display:flex; align-items:center; gap:8px; background:#2a0a0a; color:#fca5a5; border:1px solid #7f1d1d; }
+#round-summary { display:none; animation:fadeIn 0.25s ease; }
+.round-summary-box { background:var(--surface2); border:1px solid var(--border); border-radius:var(--radius); padding:20px 24px; margin-bottom:10px; }
+.round-summary-title { font-size:1rem; font-weight:700; margin-bottom:14px; }
+.round-stats-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-bottom:14px; }
+.rs-item { text-align:center; background:var(--surface); border-radius:10px; padding:12px 8px; }
+.rs-val { font-size:1.4rem; font-weight:800; }
+.rs-lbl { font-size:0.72rem; color:var(--muted); margin-top:2px; }
+.rs-val.green { color:var(--green); }
+.rs-val.red { color:var(--red); }
+.rs-val.blue { color:var(--accent); }
+.btn-continue { background:var(--accent); color:#fff; width:100%; padding:12px; font-size:1rem; margin-top:4px; }
+.ach-area { margin-top:10px; }
+.ach-toast { display:flex; align-items:center; gap:10px; background:#1f1608; border:1px solid var(--yellow); border-radius:10px; padding:10px 16px; margin-bottom:6px; animation:slideIn 0.35s cubic-bezier(.34,1.56,.64,1); }
+@keyframes slideIn { from{opacity:0;transform:translateY(10px) scale(0.95)} to{opacity:1;transform:translateY(0) scale(1)} }
+.ach-icon-big { font-size:1.4rem; }
+.ach-info { flex:1; }
+.ach-id { font-size:0.72rem; font-weight:700; color:var(--yellow); letter-spacing:0.08em; }
+.ach-desc { font-size:0.85rem; color:#fde68a; }
+#screen-summary { width:100%; max-width:700px; }
+.summary-hero { text-align:center; padding:10px 0 20px; }
+.summary-hero .emoji { font-size:3rem; display:block; margin-bottom:6px; }
+.summary-hero h2 { font-size:1.5rem; font-weight:800; }
+.summary-hero p { color:var(--muted); font-size:0.88rem; margin-top:4px; }
+.stats-row { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-bottom:14px; }
+.stat-box { background:var(--surface2); border:1px solid var(--border); border-radius:11px; padding:14px; text-align:center; }
+.stat-box .val { font-size:1.6rem; font-weight:800; }
+.stat-box .lbl { font-size:0.72rem; color:var(--muted); margin-top:2px; }
+.val.green { color:var(--green); }
+.val.blue { color:var(--accent); }
+table { width:100%; border-collapse:collapse; font-size:0.88rem; }
+th { text-align:left; padding:8px 12px; color:var(--muted); border-bottom:1px solid var(--border); font-weight:600; font-size:0.78rem; text-transform:uppercase; letter-spacing:0.06em; }
+td { padding:9px 12px; border-bottom:1px solid #1a2535; vertical-align:middle; }
+.bar-wrap { background:var(--surface2); border-radius:99px; height:6px; width:60px; display:inline-block; overflow:hidden; vertical-align:middle; margin-left:6px; }
+.bar-fill { height:6px; border-radius:99px; background:var(--green); }
+.c-val { color:#86efac; font-weight:700; }
+.w-val { color:#fca5a5; font-weight:700; }
+.ach-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+.ach-card { border-radius:11px; padding:12px 14px; border:1px solid; display:flex; gap:10px; align-items:flex-start; }
+.ach-card.unlocked { background:#1f1608; border-color:#854d0e; }
+.ach-card.locked { background:var(--surface2); border-color:var(--border); opacity:0.55; }
+.ach-card-icon { font-size:1.5rem; }
+.ach-card-id { font-size:0.7rem; font-weight:700; letter-spacing:0.08em; color:var(--yellow); }
+.ach-card.locked .ach-card-id { color:var(--muted); }
+.ach-card-desc { font-size:0.82rem; color:var(--text); margin-top:2px; line-height:1.3; }
+.error-msg { color:#fca5a5; font-size:0.83rem; margin-top:8px; display:none; padding:8px 12px; background:#2a0a0a; border-radius:8px; border:1px solid #7f1d1d; }
+.hint { font-size:0.76rem; color:var(--muted); margin-top:6px; text-align:right; }
+.hidden { display:none !important; }
+@media(max-width:480px){ .ach-grid{grid-template-columns:1fr} .q-text{font-size:1.2rem} }
+</style>
+</head>
+<body>
+
+<h1>🃏 Flashcard</h1>
+<p class="subtitle">F.CSA311 — Бие даалт №1 · Сургах систем</p>
+
+<!-- SETUP -->
+<div id="screen-setup" class="panel">
+  <div class="section-label">Тохиргоо</div>
+
+  <details class="info-box">
+    <summary>Хэрхэн ажилладаг вэ?</summary>
+    <div class="info-rows">
+      <div class="info-row"><span class="info-icon">📋</span><div><strong>Картны өгөгдөл</strong><br><span>Мөр бүрд нэг карт. Асуулт болон хариултыг <kbd style="background:var(--surface);border:1px solid var(--border);border-radius:3px;padding:1px 5px;font-size:0.72rem">|</kbd> эсвэл <kbd style="background:var(--surface);border:1px solid var(--border);border-radius:3px;padding:1px 5px;font-size:0.72rem">TAB</kbd> тэмдгээр тусгаарлана. <code>#</code> тэмдгийн мөр тайлбар болно.</span><div class="info-example">Монгол улсын нийслэл хот ямар вэ?|Улаанбаатар
+# Энэ мөр алгасна
+2 + 2|4</div></div></div>
+      <div class="info-row"><span class="info-icon">🔀</span><div><strong>Картын дараалал</strong><br><span><em>Санамсаргүй</em> — тойрог бүрт холино. <em>Хамгийн муугаас</em> — олон буруу хариулсан картууд эхэнд. <em>Сүүлийн алдаанаас</em> — өмнөх тойрогт буруу хариулсан картууд эхэнд.</span></div></div>
+      <div class="info-row"><span class="info-icon">🔢</span><div><strong>Зөв хариулах удаа</strong><br><span>Нэг картыг N удаа зөв хариулах шаардлагатай. Дэлгэц дээр ●●○ хэлбэрээр явцыг харуулна.</span></div></div>
+      <div class="info-row"><span class="info-icon">🏆</span><div><strong>Амжилтууд</strong><br><span><em>FAST_RESPONSE</em> — дундаж хариулт 5с доош. <em>CORRECT</em> — тойрогт бүгдийг зөв. <em>REPEAT</em> — нэг картад 5+ удаа. <em>CONFIDENT</em> — нэг картад 3+ зөв.</span></div></div>
+    </div>
+  </details>
+
+  <label>Картны өгөгдөл <span style="color:var(--muted)">(асуулт <kbd style="background:var(--surface2);border:1px solid var(--border);border-radius:4px;padding:1px 5px;font-size:0.75rem">|</kbd> эсвэл <kbd style="background:var(--surface2);border:1px solid var(--border);border-radius:4px;padding:1px 5px;font-size:0.75rem">TAB</kbd> хариулт)</span></label>
+  <textarea id="cards-input" spellcheck="false"></textarea>
+
+  <button class="btn-upload" onclick="document.getElementById('file-input').click()">📂 Файлаас ачаалах (.txt)</button>
+  <input type="file" id="file-input" accept=".txt" onchange="loadFile(event)">
+  <div id="file-info" style="font-size:0.78rem;color:var(--muted);margin-top:6px;display:none"></div>
+
+  <div class="row2" style="margin-top:18px">
+    <div>
+      <label for="order">Картын дараалал</label>
+      <select id="order">
+        <option value="random">Санамсаргүй (random)</option>
+        <option value="worst-first">Хамгийн муугаас (worst-first)</option>
+        <option value="recent-mistakes-first">Сүүлийн алдаанаас (recent-mistakes-first)</option>
+      </select>
+    </div>
+    <div>
+      <label for="repetitions">Зөв хариулах удаа</label>
+      <input type="number" id="repetitions" value="1" min="1" max="20">
+    </div>
+  </div>
+
+  <label class="check-row" style="margin-top:14px">
+    <input type="checkbox" id="invertCards">
+    <span>Асуулт ↔ Хариулт солих (--invertCards)</span>
+  </label>
+
+  <button class="btn-start" onclick="startSession()">▶ Эхлэх</button>
+  <div class="error-msg" id="setup-error"></div>
+</div>
+
+<!-- SESSION -->
+<div id="screen-session" class="hidden" style="width:100%;max-width:700px">
+  <div class="nav-row">
+    <button class="btn-back" onclick="backToSetup()">← Буцах</button>
+    <button class="btn-new" onclick="startNew()">↺ Шинээр эхлэх</button>
+  </div>
+  <div class="session-header">
+    <span class="round-badge" id="round-badge">Тойрог 1</span>
+    <div class="session-stats">
+      <div class="stat-item">Үлдсэн: <span id="stat-remaining">—</span></div>
+      <div class="stat-item" style="color:var(--green)">✓ <span id="stat-correct">0</span></div>
+      <div class="stat-item" style="color:var(--red)">✗ <span id="stat-wrong">0</span></div>
+    </div>
+  </div>
+  <div class="progress-wrap"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+
+  <div class="q-card" id="q-card">
+    <div class="q-label-row">
+      <span class="q-tag">Асуулт</span>
+      <div class="streak-dots" id="streak-dots"></div>
+    </div>
+    <div class="q-text" id="q-text"></div>
+    <div class="timer-row"><span class="timer" id="timer">0.0с</span></div>
+  </div>
+
+  <div class="a-label">Хариулт оруулна уу:</div>
+  <div class="answer-row">
+    <input type="text" id="answer-input" placeholder="Энд бичнэ үү..." autocomplete="off" autocorrect="off" spellcheck="false" onkeydown="if(event.key==='Enter')submitAnswer()">
+    <button class="btn-check" onclick="submitAnswer()">✔ Шалгах</button>
+  </div>
+  <div class="hint">Enter дарж шалгах</div>
+
+  <div class="feedback" id="feedback"></div>
+  <button class="btn-next hidden" id="btn-next" onclick="nextCard()">Дараагийн карт → <span style="opacity:0.5;font-size:0.8rem">(Enter)</span></button>
+  <div class="ach-area" id="ach-area"></div>
+
+  <div id="round-summary">
+    <div class="round-summary-box">
+      <div class="round-summary-title" id="rs-title">Тойрог дууслаа</div>
+      <div class="round-stats-grid">
+        <div class="rs-item"><div class="rs-val green" id="rs-correct">—</div><div class="rs-lbl">Зөв</div></div>
+        <div class="rs-item"><div class="rs-val red" id="rs-wrong">—</div><div class="rs-lbl">Буруу</div></div>
+        <div class="rs-item"><div class="rs-val blue" id="rs-avg">—</div><div class="rs-lbl">Дундаж хугацаа</div></div>
+      </div>
+    </div>
+    <button class="btn-continue" id="btn-continue">Үргэлжлүүлэх →</button>
+  </div>
+</div>
+
+<!-- SUMMARY -->
+<div id="screen-summary" class="hidden">
+  <div class="panel">
+    <div class="summary-hero">
+      <span class="emoji">🎉</span>
+      <h2>Бүгдийг давлаа!</h2>
+      <p id="summary-sub"></p>
+    </div>
+    <div class="stats-row">
+      <div class="stat-box"><div class="val green" id="sum-accuracy">—</div><div class="lbl">Нийт үнэн зөв</div></div>
+      <div class="stat-box"><div class="val blue" id="sum-rounds">—</div><div class="lbl">Тойргийн тоо</div></div>
+      <div class="stat-box"><div class="val" id="sum-time">—</div><div class="lbl">Нийт хугацаа</div></div>
+    </div>
+    <div class="section-label">Картны дэлгэрэнгүй</div>
+    <table>
+      <thead><tr><th>Асуулт</th><th>✓</th><th>✗</th><th>Үр дүн</th></tr></thead>
+      <tbody id="summary-table"></tbody>
+    </table>
+  </div>
+  <div class="panel">
+    <div class="section-label">Амжилтууд</div>
+    <div class="ach-grid" id="ach-grid"></div>
+  </div>
+  <div style="display:flex;gap:10px;margin-top:4px">
+    <button class="btn-back" style="flex:1" onclick="backToSetup()">← Буцах</button>
+    <button class="btn-restart" style="flex:2" onclick="restart()">↺ Дахин эхлэх</button>
+    <button class="btn-new" style="flex:1" onclick="startNew()">+ Шинээр</button>
+  </div>
+</div>
+
+<script>
+const ACHIEVEMENTS = [
+  { id:'FAST_RESPONSE', icon:'⚡', desc:'Нэг тойрогт дундаж хариулт 5 сек-ээс доош.',
+    check:s=>s.lr&&s.lr.total>0&&s.lr.avg>0&&s.lr.avg<5 },
+  { id:'CORRECT', icon:'💯', desc:'Сүүлийн тойрогт бүх картыг зөв хариулсан.',
+    check:s=>s.lr&&s.lr.total>0&&s.lr.correct===s.lr.total },
+  { id:'REPEAT', icon:'🔁', desc:'Нэг картад 5-аас олон удаа хариулсан.',
+    check:s=>Object.values(s.cs).some(c=>(c.ok+c.bad)>5) },
+  { id:'CONFIDENT', icon:'💪', desc:'Нэг картад дор хаяж 3 удаа зөв хариулсан.',
+    check:s=>Object.values(s.cs).some(c=>c.ok>=3) },
+];
+
+let cards=[],order='random',reqCorrect=1;
+let stats={},streak={},prevMistakes=new Set(),curRoundRes={};
+let unlockedIds=new Set(),ss={lr:null,cs:{}};
+let roundNum=0,roundCards=[],cardIdx=0;
+let roundTotalSec=0,roundCorrect=0,roundWrong=0;
+let cardStart=0,timerHandle=null;
+let sessionStart=0,sessionCorrectTotal=0,sessionAttemptTotal=0;
+
+const $=id=>document.getElementById(id);
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+function cid(c){return c.q+'\x00'+c.a;}
+
+function parseCards(text,invert){
+  return text.split('\n').flatMap(raw=>{
+    const line=raw.trim();
+    if(!line||line.startsWith('#'))return[];
+    let sep=line.indexOf('\t');
+    if(sep<0)sep=line.indexOf('|');
+    if(sep<0)return[];
+    let q=line.slice(0,sep).trim(),a=line.slice(sep+1).trim();
+    if(!q||!a)return[];
+    return[invert?{q:a,a:q}:{q,a}];
+  });
+}
+
+function loadFile(e){
+  const f=e.target.files[0];if(!f)return;
+  const r=new FileReader();
+  r.onload=ev=>{$('cards-input').value=ev.target.result;$('file-info').textContent='📄 '+f.name;$('file-info').style.display='block';};
+  r.readAsText(f,'UTF-8');
+}
+
+function organize(arr){
+  const a=[...arr];
+  if(order==='random'){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+  if(order==='worst-first')return a.sort((x,y)=>(stats[cid(y)]?.bad||0)-(stats[cid(x)]?.bad||0));
+  if(order==='recent-mistakes-first'){const m=[],r=[];a.forEach(c=>(prevMistakes.has(cid(c))?m:r).push(c));return[...m,...r];}
+  return a;
+}
+
+function startSession(){
+  const text=$('cards-input').value;
+  const invert=$('invertCards').checked;
+  reqCorrect=Math.max(1,parseInt($('repetitions').value)||1);
+  order=$('order').value;
+  cards=parseCards(text,invert);
+  if(cards.length===0){const e=$('setup-error');e.textContent='Карт олдсонгүй. | эсвэл TAB тэмдгээр тусгаарласан өгөгдөл оруулна уу.';e.style.display='block';return;}
+  $('setup-error').style.display='none';
+  stats={};streak={};unlockedIds=new Set();ss={lr:null,cs:{}};
+  prevMistakes=new Set();curRoundRes={};roundNum=0;
+  sessionStart=performance.now();sessionCorrectTotal=0;sessionAttemptTotal=0;
+  cards.forEach(c=>{const id=cid(c);streak[id]=0;stats[id]={ok:0,bad:0};ss.cs[id]=stats[id];});
+  $('screen-setup').classList.add('hidden');
+  $('screen-session').classList.remove('hidden');
+  $('round-summary').style.display='none';
+  startRound();
+}
+
+function remaining(){return cards.filter(c=>streak[cid(c)]<reqCorrect);}
+function allDone(){return cards.every(c=>streak[cid(c)]>=reqCorrect);}
+
+function startRound(){
+  roundNum++;
+  prevMistakes=new Set(Object.entries(curRoundRes).filter(([,v])=>!v).map(([k])=>k));
+  curRoundRes={};
+  roundCards=organize(remaining());
+  cardIdx=0;roundTotalSec=0;roundCorrect=0;roundWrong=0;
+  $('round-badge').textContent='Тойрог '+roundNum;
+  $('ach-area').innerHTML='';
+  $('round-summary').style.display='none';
+  showCard();
+}
+
+function showCard(){
+  const card=roundCards[cardIdx],total=roundCards.length;
+  $('progress-fill').style.width=(total>0?cardIdx/total*100:0)+'%';
+  $('stat-remaining').textContent=remaining().length;
+  $('stat-correct').textContent=roundCorrect;
+  $('stat-wrong').textContent=roundWrong;
+  $('q-text').textContent=card.q;
+  const dots=$('streak-dots');dots.innerHTML='';
+  const done=streak[cid(card)];
+  for(let i=0;i<reqCorrect;i++){const d=document.createElement('div');d.className='dot'+(i<done?' done':i===done?' current':'');dots.appendChild(d);}
+  const inp=$('answer-input');inp.value='';inp.disabled=false;inp.className='';
+  $('q-card').className='q-card';
+  $('feedback').className='feedback';$('feedback').style.display='none';
+  $('btn-next').classList.add('hidden');
+  cardStart=performance.now();
+  clearInterval(timerHandle);
+  timerHandle=setInterval(()=>{const s=(performance.now()-cardStart)/1000;const el=$('timer');el.textContent=s.toFixed(1)+'с';el.className='timer'+(s>10?' warn':'');},100);
+  setTimeout(()=>inp.focus(),30);
+}
+
+function submitAnswer(){
+  const inp=$('answer-input');
+  if(inp.disabled)return;
+  const val=inp.value.trim();if(!val)return;
+  clearInterval(timerHandle);
+  const elapsed=(performance.now()-cardStart)/1000;
+  roundTotalSec+=elapsed;
+  const card=roundCards[cardIdx],id=cid(card);
+  const ok=val.toLowerCase()===card.a.toLowerCase();
+  curRoundRes[id]=ok;inp.disabled=true;sessionAttemptTotal++;
+  const fb=$('feedback');
+  if(ok){
+    roundCorrect++;sessionCorrectTotal++;stats[id].ok++;ss.cs[id]=stats[id];streak[id]++;
+    inp.className='correct';$('q-card').className='q-card correct-anim';
+    fb.innerHTML='<span>✓</span> Зөв! <span style="opacity:0.6;font-size:0.85rem;margin-left:4px">'+elapsed.toFixed(1)+'с</span>';
+    fb.className='feedback correct';
+  } else {
+    roundWrong++;stats[id].bad++;ss.cs[id]=stats[id];streak[id]=0;
+    inp.className='wrong';$('q-card').className='q-card wrong-anim';
+    fb.innerHTML='<span>✗</span> Буруу. Зөв хариулт: <strong>'+esc(card.a)+'</strong>';
+    fb.className='feedback wrong';
+  }
+  $('stat-correct').textContent=roundCorrect;
+  $('stat-wrong').textContent=roundWrong;
+  $('btn-next').classList.remove('hidden');
+}
+
+function nextCard(){
+  cardIdx++;
+  if(cardIdx>=roundCards.length){endRound();return;}
+  showCard();
+}
+
+function endRound(){
+  clearInterval(timerHandle);
+  const avg=roundCards.length>0?roundTotalSec/roundCards.length:0;
+  ss.lr={total:roundCards.length,correct:roundCorrect,avg};
+  const newly=ACHIEVEMENTS.filter(a=>!unlockedIds.has(a.id)&&a.check(ss));
+  newly.forEach(a=>{unlockedIds.add(a.id);const d=document.createElement('div');d.className='ach-toast';d.innerHTML='<span class="ach-icon-big">'+a.icon+'</span><div class="ach-info"><div class="ach-id">🏆 Шинэ амжилт — '+a.id+'</div><div class="ach-desc">'+esc(a.desc)+'</div></div>';$('ach-area').appendChild(d);});
+  $('rs-title').textContent='Тойрог '+roundNum+' дууслаа';
+  $('rs-correct').textContent=roundCorrect;
+  $('rs-wrong').textContent=roundWrong;
+  $('rs-avg').textContent=avg.toFixed(1)+'с';
+  $('round-summary').style.display='block';
+  const btn=$('btn-continue');
+  if(allDone()){btn.textContent='Үр дүн харах →';btn.onclick=showSummary;}
+  else{btn.textContent='Дараагийн тойрог → ('+remaining().length+' карт үлдсэн)';btn.onclick=()=>{$('round-summary').style.display='none';startRound();};}
+}
+
+function showSummary(){
+  const totalSec=(performance.now()-sessionStart)/1000;
+  $('screen-session').classList.add('hidden');
+  $('screen-summary').classList.remove('hidden');
+  const pct=sessionAttemptTotal>0?Math.round(sessionCorrectTotal/sessionAttemptTotal*100):0;
+  $('sum-accuracy').textContent=pct+'%';
+  $('sum-rounds').textContent=roundNum;
+  const m=Math.floor(totalSec/60),s=Math.round(totalSec%60);
+  $('sum-time').textContent=m>0?m+'м '+s+'с':s+'с';
+  $('summary-sub').textContent=cards.length+' карт · '+roundNum+' тойрог · нийт '+pct+'% зөв';
+  const tb=$('summary-table');tb.innerHTML='';
+  cards.forEach(c=>{const st=stats[cid(c)],tot=st.ok+st.bad,okPct=tot>0?Math.round(st.ok/tot*100):0;const tr=document.createElement('tr');tr.innerHTML='<td>'+esc(c.q)+'</td><td class="c-val">'+st.ok+'</td><td class="w-val">'+st.bad+'</td><td><div class="bar-wrap"><div class="bar-fill" style="width:'+okPct+'%"></div></div></td>';tb.appendChild(tr);});
+  const grid=$('ach-grid');grid.innerHTML='';
+  ACHIEVEMENTS.forEach(a=>{const u=unlockedIds.has(a.id);const d=document.createElement('div');d.className='ach-card '+(u?'unlocked':'locked');d.innerHTML='<span class="ach-card-icon">'+(u?a.icon:'🔒')+'</span><div><div class="ach-card-id">'+a.id+'</div><div class="ach-card-desc">'+esc(a.desc)+'</div></div>';grid.appendChild(d);});
+}
+
+function restart(){$('screen-summary').classList.add('hidden');$('screen-setup').classList.remove('hidden');}
+
+function backToSetup(){
+  clearInterval(timerHandle);
+  $('screen-session').classList.add('hidden');
+  $('screen-summary').classList.add('hidden');
+  $('screen-setup').classList.remove('hidden');
+}
+
+function startNew(){
+  clearInterval(timerHandle);
+  $('cards-input').value='';
+  $('file-info').style.display='none';
+  $('setup-error').style.display='none';
+  $('screen-session').classList.add('hidden');
+  $('screen-summary').classList.add('hidden');
+  $('screen-setup').classList.remove('hidden');
+}
+
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&!$('btn-next').classList.contains('hidden')&&$('answer-input').disabled)nextCard();});
+
+$('cards-input').value=`Монгол улсын нийслэл хот ямар вэ?|Улаанбаатар
+2 дээр 2 нэмбэл хэд болох вэ?|4
+"Hamlet" жүжгийг хэн бичсэн бэ?|Shakespeare
+Нарны аймгийн хамгийн том гараг аль нь вэ?|Бархасбадь
+Java програмчлалын хэл хэдэн онд бүтээгдсэн бэ?|1995
+Монгол улсын мөнгөн тэмдэгт юу вэ?|Төгрөг
+Чингис хааны төрсөн нэр юу байсан бэ?|Тэмүжин
+Вэб хуудас олдоогүй үед HTTP ямар кодыг буцаадаг вэ?|404
+Java дахь тэмдэгт мөрийн класс ямар нэртэй вэ?|String
+Монгол улсын хүн амын тоо ойролцоогоор хэд вэ? (сая)|3`;
+</script>
+</body>
+</html>
